@@ -32,13 +32,13 @@ function removeTab(textarea) {
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
     const text = textarea.value;
-    
+
     // Find the start of the current line
     let lineStart = start;
     while (lineStart > 0 && text[lineStart - 1] !== '\n') {
         lineStart--;
     }
-    
+
     // Check if line starts with tab or spaces
     if (text[lineStart] === '\t') {
         // Remove one tab
@@ -65,22 +65,22 @@ function removeTab(textarea) {
  */
 function tryExpandSnippet(textarea) {
     if (!textarea.snippets) return false;
-    
+
     const currentWord = getCurrentWord(textarea);
     if (!currentWord) return false;
-    
+
     const snippet = textarea.snippets[currentWord];
     if (!snippet) return false;
-    
+
     // Found a snippet, expand it
     const pos = textarea.selectionStart;
     const text = textarea.value;
     const before = text.substring(0, pos - currentWord.length);
     const after = text.substring(pos);
-    
+
     // Insert snippet
     textarea.value = before + snippet + after;
-    
+
     // Position cursor intelligently
     // If snippet has () or '', position cursor inside
     let cursorOffset = snippet.length;
@@ -93,16 +93,16 @@ function tryExpandSnippet(textarea) {
     } else {
         cursorOffset = before.length + snippet.length;
     }
-    
+
     textarea.selectionStart = textarea.selectionEnd = cursorOffset;
     textarea.dispatchEvent(new Event('change'));
-    
+
     // Close autocomplete dropdown after expansion
     const dropdown = document.getElementById('autocomplete-dropdown');
     if (dropdown) {
         dropdown.style.display = 'none';
     }
-    
+
     return true;
 }
 
@@ -114,7 +114,7 @@ function setupUndoRedo(textarea) {
         maxSize: 100,
         isUndoing: false
     };
-    
+
     // Save initial state
     history.stack.push({
         value: textarea.value,
@@ -122,52 +122,52 @@ function setupUndoRedo(textarea) {
         selectionEnd: textarea.selectionEnd
     });
     history.currentIndex = 0;
-    
+
     // Save state on input with debouncing
     let saveTimeout;
     textarea.addEventListener('input', function() {
         if (history.isUndoing) return;
-        
+
         clearTimeout(saveTimeout);
         saveTimeout = setTimeout(() => {
             saveState();
         }, 300); // Save after 300ms of no typing
     });
-    
+
     // Also save on focus loss
     textarea.addEventListener('blur', function() {
         if (!history.isUndoing) {
             saveState();
         }
     });
-    
+
     function saveState() {
         const currentState = {
             value: textarea.value,
             selectionStart: textarea.selectionStart,
             selectionEnd: textarea.selectionEnd
         };
-        
+
         // Don't save if nothing changed
-        if (history.currentIndex >= 0 && 
+        if (history.currentIndex >= 0 &&
             history.stack[history.currentIndex].value === currentState.value) {
             return;
         }
-        
+
         // Remove any states after current index (new branch)
         history.stack = history.stack.slice(0, history.currentIndex + 1);
-        
+
         // Add new state
         history.stack.push(currentState);
         history.currentIndex++;
-        
+
         // Limit history size
         if (history.stack.length > history.maxSize) {
             history.stack.shift();
             history.currentIndex--;
         }
     }
-    
+
     function undo() {
         if (history.currentIndex > 0) {
             history.isUndoing = true;
@@ -181,7 +181,7 @@ function setupUndoRedo(textarea) {
             setTimeout(() => { history.isUndoing = false; }, 50);
         }
     }
-    
+
     function redo() {
         if (history.currentIndex < history.stack.length - 1) {
             history.isUndoing = true;
@@ -195,7 +195,7 @@ function setupUndoRedo(textarea) {
             setTimeout(() => { history.isUndoing = false; }, 50);
         }
     }
-    
+
     // Keyboard shortcuts
     textarea.addEventListener('keydown', function(e) {
         if (e.ctrlKey && e.key === 'z') {
@@ -209,7 +209,7 @@ function setupUndoRedo(textarea) {
             redo();
         }
     });
-    
+
     // Store history reference on textarea for external access if needed
     textarea.undoRedoHistory = history;
 }
@@ -326,7 +326,7 @@ const cssSnippets = {
     'pr': 'position: relative;',
     'pf': 'position: fixed;',
     'ps': 'position: sticky;',
-    
+
     // Flexbox
     'fdc': 'flex-direction: column;',
     'fdr': 'flex-direction: row;',
@@ -343,14 +343,14 @@ const cssSnippets = {
     'fwn': 'flex-wrap: nowrap;',
     'fg1': 'flex-grow: 1;',
     'fs0': 'flex-shrink: 0;',
-    
+
     // Grid
     'gtc': 'grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));',
     'gtr': 'grid-template-rows: ',
     'gg': 'grid-gap: 1rem;',
     'gac': 'grid-auto-columns: ',
     'gar': 'grid-auto-rows: ',
-    
+
     // Sizing
     'w100': 'width: 100%;',
     'h100': 'height: 100%;',
@@ -360,12 +360,12 @@ const cssSnippets = {
     'mih': 'min-height: ',
     'maw': 'max-width: ',
     'mah': 'max-height: ',
-    
+
     // Spacing
     'mxa': 'margin: 0 auto;',
     'm0': 'margin: 0;',
     'p0': 'padding: 0;',
-    
+
     // Text
     'tac': 'text-align: center;',
     'tal': 'text-align: left;',
@@ -376,26 +376,26 @@ const cssSnippets = {
     'ttc': 'text-transform: capitalize;',
     'tdn': 'text-decoration: none;',
     'tdu': 'text-decoration: underline;',
-    
+
     // Colors & Background
     'bgc': 'background-color: ',
     'bgi': 'background-image: url("");',
     'bgs': 'background-size: cover;',
     'bgp': 'background-position: center;',
     'bgr': 'background-repeat: no-repeat;',
-    
+
     // Box Model
     'bsbb': 'box-sizing: border-box;',
     'ovh': 'overflow: hidden;',
     'ova': 'overflow: auto;',
     'ovs': 'overflow: scroll;',
-    
+
     // Border & Shadow
     'bdr': 'border-radius: ',
     'bdn': 'border: none;',
     'bs': 'box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);',
     'bsh': 'box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);',
-    
+
     // Transforms & Transitions
     'trs': 'transform: ',
     'trso': 'transform-origin: center;',
@@ -403,10 +403,10 @@ const cssSnippets = {
     'tscale': 'transform: scale(1);',
     'trot': 'transform: rotate(0deg);',
     'trsn': 'transition: all 0.3s ease;',
-    
+
     // Animations
     'anim': 'animation: name 1s ease infinite;',
-    
+
     // Common Patterns
     'cnt': 'display: flex;\njustify-content: center;\nalign-items: center;',
     'abs-center': 'position: absolute;\ntop: 50%;\nleft: 50%;\ntransform: translate(-50%, -50%);',
@@ -421,7 +421,7 @@ const jsSnippets = {
     'cw': 'console.warn();',
     'ct': 'console.table();',
     'cd': 'console.dir();',
-    
+
     // Functions
     'fun': 'function name() {\n    \n}',
     'af': '() => {}',
@@ -429,26 +429,26 @@ const jsSnippets = {
     'iif': '(function() {\n    \n})();',
     'async': 'async function name() {\n    \n}',
     'await': 'await ',
-    
+
     // DOM Selection
     'qs': 'document.querySelector(\'\');',
     'qsa': 'document.querySelectorAll(\'\');',
     'gid': 'document.getElementById(\'\');',
     'gcn': 'document.getElementsByClassName(\'\');',
     'gtn': 'document.getElementsByTagName(\'\');',
-    
+
     // DOM Manipulation
     'cel': 'document.createElement(\'\');',
     'ac': '.appendChild();',
     'rc': '.removeChild();',
     'ctn': '.createTextNode(\'\');',
-    
+
     // Events
     'ael': 'addEventListener(\'click\', () => {\n    \n});',
     'rel': 'removeEventListener(\'click\', );',
     'pdef': 'preventDefault();',
     'sprop': 'stopPropagation();',
-    
+
     // Array Methods
     'fe': 'forEach((item) => {\n    \n});',
     'map': 'map((item) => {\n    \n});',
@@ -457,31 +457,31 @@ const jsSnippets = {
     'sme': 'some((item) => item.);',
     'evr': 'every((item) => item.);',
     'red': 'reduce((acc, item) => acc + item, 0);',
-    
+
     // Object Methods
     'keys': 'Object.keys();',
     'vals': 'Object.values();',
     'ents': 'Object.entries();',
     'assign': 'Object.assign({}, );',
     'freeze': 'Object.freeze();',
-    
+
     // Destructuring
     'dob': 'const { } = ;',
     'dar': 'const [ ] = ;',
-    
+
     // Promises & Async
     'prom': 'new Promise((resolve, reject) => {\n    \n});',
     'then': '.then((result) => {\n    \n});',
     'catch': '.catch((error) => {\n    \n});',
     'finally': '.finally(() => {\n    \n});',
     'tcf': '.then((result) => {\n    \n}).catch((error) => {\n    \n}).finally(() => {\n    \n});',
-    
+
     // Timers
     'sto': 'setTimeout(() => {\n    \n}, 1000);',
     'sti': 'setInterval(() => {\n    \n}, 1000);',
     'cto': 'clearTimeout();',
     'cti': 'clearInterval();',
-    
+
     // Conditionals & Loops
     'if': 'if () {\n    \n}',
     'ife': 'if () {\n    \n} else {\n    \n}',
@@ -491,31 +491,31 @@ const jsSnippets = {
     'forin': 'for (const key in object) {\n    \n}',
     'forof': 'for (const item of array) {\n    \n}',
     'wh': 'while () {\n    \n}',
-    
+
     // Try/Catch
     'try': 'try {\n    \n} catch (error) {\n    \n}',
     'tryf': 'try {\n    \n} catch (error) {\n    \n} finally {\n    \n}',
-    
+
     // Class
     'cls': 'class Name {\n    constructor() {\n        \n    }\n}',
     'met': 'methodName() {\n    \n}',
-    
+
     // Import/Export
     'imp': 'import { } from \'\';',
     'impd': 'import name from \'\';',
     'exp': 'export { };',
     'expd': 'export default ',
-    
+
     // Fetch API
     'fetch': 'fetch(\'\')\n    .then(response => response.json())\n    .then(data => console.log(data))\n    .catch(error => console.error(error));',
     'fetchasync': 'async function fetchData() {\n    try {\n        const response = await fetch(\'\');\n        const data = await response.json();\n        console.log(data);\n    } catch (error) {\n        console.error(error);\n    }\n}',
-    
+
     // LocalStorage
     'lsset': 'localStorage.setItem(\'\', );',
     'lsget': 'localStorage.getItem(\'\');',
     'lsrem': 'localStorage.removeItem(\'\');',
     'lsclr': 'localStorage.clear();',
-    
+
     // JSON
     'jpars': 'JSON.parse();',
     'jstr': 'JSON.stringify();'
@@ -525,7 +525,7 @@ const htmlSnippets = {
     // Document Structure
     'html5': '<!DOCTYPE html>\n<html lang="en">\n<head>\n    <meta charset="UTF-8">\n    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n    <title>Document</title>\n</head>\n<body>\n    \n</body>\n</html>',
     'doc': '<!DOCTYPE html>',
-    
+
     // Head Elements
     'meta': '<meta name="" content="">',
     'metavp': '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
@@ -534,7 +534,7 @@ const htmlSnippets = {
     'script': '<script src=""></script>',
     'scripti': '<script>\n    \n</script>',
     'style': '<style>\n    \n</style>',
-    
+
     // Semantic Elements
     'header': '<header>\n    \n</header>',
     'nav': '<nav>\n    \n</nav>',
@@ -543,7 +543,7 @@ const htmlSnippets = {
     'article': '<article>\n    \n</article>',
     'aside': '<aside>\n    \n</aside>',
     'footer': '<footer>\n    \n</footer>',
-    
+
     // Forms
     'form': '<form action="" method="post">\n    \n</form>',
     'input': '<input type="text" name="" id="">',
@@ -556,12 +556,12 @@ const htmlSnippets = {
     'label': '<label for=""></label>',
     'btn': '<button type="button"></button>',
     'btnsubmit': '<button type="submit">Submit</button>',
-    
+
     // Lists
     'ul': '<ul>\n    <li></li>\n</ul>',
     'ol': '<ol>\n    <li></li>\n</ol>',
     'li': '<li></li>',
-    
+
     // Media
     'img': '<img src="" alt="">',
     'imgresp': '<img src="" alt="" loading="lazy">',
@@ -569,22 +569,22 @@ const htmlSnippets = {
     'video': '<video controls>\n    <source src="" type="video/mp4">\n</video>',
     'audio': '<audio controls>\n    <source src="" type="audio/mp3">\n</audio>',
     'iframe': '<iframe src="" frameborder="0"></iframe>',
-    
+
     // Links
     'a': '<a href=""></a>',
     'aext': '<a href="" target="_blank" rel="noopener noreferrer"></a>',
     'amail': '<a href="mailto:"></a>',
     'atel': '<a href="tel:"></a>',
-    
+
     // Tables
     'table': '<table>\n    <thead>\n        <tr>\n            <th></th>\n        </tr>\n    </thead>\n    <tbody>\n        <tr>\n            <td></td>\n        </tr>\n    </tbody>\n</table>',
-    
+
     // Common Containers
     'div': '<div class=""></div>',
     'divc': '<div class="">\n    \n</div>',
     'span': '<span></span>',
     'p': '<p></p>',
-    
+
     // Text Formatting
     'strong': '<strong></strong>',
     'em': '<em></em>',
@@ -648,20 +648,20 @@ function showAutocomplete(textarea, suggestions) {
         dropdown.style.display = 'none';
     }
     dropdown.dataset.owner = textarea.id;
-    
+
     const currentWord = getCurrentWord(textarea);
     if (!currentWord || currentWord.length < 2) {
         dropdown.style.display = 'none';
         return;
     }
-    
+
     const filtered = suggestions.filter(s => s.toLowerCase().startsWith(currentWord.toLowerCase()));
-    
+
     if (filtered.length === 0) {
         dropdown.style.display = 'none';
         return;
     }
-    
+
     dropdown.innerHTML = '';
     filtered.slice(0, 8).forEach((suggestion) => {
         const item = document.createElement('div');
@@ -685,7 +685,7 @@ function showAutocomplete(textarea, suggestions) {
         });
         dropdown.appendChild(item);
     });
-    
+
     dropdown.style.left = rect.left + 'px';
     dropdown.style.top = (rect.top + 30) + 'px';
     dropdown.style.display = 'block';
@@ -695,11 +695,11 @@ function getCurrentWord(textarea) {
     const pos = textarea.selectionStart;
     const text = textarea.value;
     let start = pos;
-    
+
     while (start > 0 && /[a-zA-Z0-9-_]/.test(text[start - 1])) {
         start--;
     }
-    
+
     return text.substring(start, pos);
 }
 
@@ -708,10 +708,10 @@ function insertSuggestion(textarea, suggestion, currentWord) {
     const text = textarea.value;
     const before = text.substring(0, pos - currentWord.length);
     const after = text.substring(pos);
-    
+
     textarea.value = before + suggestion + after;
     textarea.selectionStart = textarea.selectionEnd = before.length + suggestion.length;
-    
+
     textarea.dispatchEvent(new Event('change'));
     textarea.focus();
 }
@@ -719,7 +719,7 @@ function insertSuggestion(textarea, suggestion, currentWord) {
 function setupAutocomplete(textarea, suggestions, isHtmlEditor = false, snippets = {}) {
     // Store snippets on textarea for Tab key access
     textarea.snippets = snippets;
-    
+
     textarea.addEventListener('input', function() {
         // Don't show autocomplete for HTML if it looks like an Emmet abbreviation
         if (isHtmlEditor) {
@@ -731,14 +731,14 @@ function setupAutocomplete(textarea, suggestions, isHtmlEditor = false, snippets
         }
         showAutocomplete(this, suggestions);
     });
-    
+
     textarea.addEventListener('blur', function() {
         setTimeout(() => {
             const dropdown = document.getElementById('autocomplete-dropdown');
             if (dropdown) dropdown.style.display = 'none';
         }, 200);
     });
-    
+
     textarea.addEventListener('keydown', function(e) {
         const dropdown = document.getElementById('autocomplete-dropdown');
         if (dropdown && dropdown.style.display !== 'none' && dropdown.dataset.owner === this.id) {
@@ -754,7 +754,7 @@ function setupAutocomplete(textarea, suggestions, isHtmlEditor = false, snippets
                 }
             }
         }
-        
+
         // Auto-close brackets (except < for HTML to avoid conflict with tags)
         const openBrackets = isHtmlEditor ? {'(': ')', '[': ']', '{': '}'} : {'(': ')', '[': ']', '{': '}', '<': '>'};
         if (openBrackets[e.key]) {
@@ -768,18 +768,18 @@ function setupAutocomplete(textarea, suggestions, isHtmlEditor = false, snippets
 }
 
 $(function () {
-   
-// create toggles to HIDE and SHOW input and output panels   
+
+// create toggles to HIDE and SHOW input and output panels
 // set the visual styles on panel buttons to show which panels are active.
     $('.toggleButton').on('click', function(){
         $(this).toggleClass('selected');
     })
-    
+
 // toggle the horizontal and vertical view of panels and set visual style of the toggler
 $('#toggler').on('click', function(){
     $('.contentWrapper').toggleClass('wrapperToggled')
     $('#toggler').toggleClass('toggled')
-    
+
     // Update split-view orientation if in split mode
     if (window.VFS && window.VFS.splitMode) {
         window.VFS.splitOrientation = window.VFS.splitOrientation === 'horizontal' ? 'vertical' : 'horizontal';
@@ -1496,7 +1496,7 @@ $('#toggler').on('click', function(){
         openTabs: [],
         activeTab: null,
         popoutWindow: null,
-        
+
         // Split-view properties
         splitMode: false,
         splitOrientation: 'horizontal', // 'horizontal' or 'vertical'
@@ -1527,7 +1527,7 @@ $('#toggler').on('click', function(){
                 // Restore dual-panel mode
                 this.enableSplitMode();
                 this.renderTabs();
-                
+
                 // Restore UI toggle button state to match orientation
                 this.restoreOrientationUI();
             } else if (this.openTabs.length === 1) {
@@ -1546,7 +1546,7 @@ $('#toggler').on('click', function(){
             // Sync the toggle button UI with saved orientation state
             const contentWrapper = document.querySelector('.contentWrapper');
             const toggler = document.getElementById('toggler');
-            
+
             if (this.splitOrientation === 'vertical') {
                 if (contentWrapper) contentWrapper.classList.add('wrapperToggled');
                 if (toggler) toggler.classList.add('toggled');
@@ -1654,9 +1654,10 @@ $('#toggler').on('click', function(){
 
             // Add to open tabs
             this.openTabs.push(fileId);
-            
+
             // Auto-enable split mode if 2 files now open
             if (this.openTabs.length === 2) {
+                this.saveCurrentContent();
                 this.enableSplitMode();
             } else {
                 // Single file - ensure single mode
@@ -1673,15 +1674,12 @@ $('#toggler').on('click', function(){
             const index = this.openTabs.indexOf(fileId);
             if (index === -1) return;
 
-            // Save current content before closing
-            if (this.activeTab === fileId) {
+            // Save both editors before changing split-view state
+            if (this.splitMode) {
                 this.saveCurrentContent();
-            }
-            if (this.activeTab1 === fileId) {
-                this.saveCurrentContent();
-            }
-            if (this.activeTab2 === fileId) {
                 this.saveCurrentContent2();
+            } else if (this.activeTab === fileId) {
+                this.saveCurrentContent();
             }
 
             // Remove from open tabs
@@ -1770,7 +1768,7 @@ $('#toggler').on('click', function(){
                 panel2.style.display = 'none';
                 wrapper.classList.remove('split-horizontal', 'split-vertical');
                 divider.style.display = 'none';
-                
+
                 // Clear grid template styles to reset to single panel
                 wrapper.style.gridTemplateColumns = '';
                 wrapper.style.gridTemplateRows = '';
@@ -1847,7 +1845,7 @@ $('#toggler').on('click', function(){
                     };
 
                     // Apply to grid
-                    wrapper.style.gridTemplateColumns = 
+                    wrapper.style.gridTemplateColumns =
                         clampedRatio1 + 'fr auto ' + ratio2 + 'fr';
                 } else {
                     // Vertical split (stacked)
@@ -1867,7 +1865,7 @@ $('#toggler').on('click', function(){
                     };
 
                     // Apply to grid
-                    wrapper.style.gridTemplateRows = 
+                    wrapper.style.gridTemplateRows =
                         clampedRatio1 + 'fr auto ' + ratio2 + 'fr';
                 }
             };
@@ -1887,13 +1885,13 @@ $('#toggler').on('click', function(){
 
             if (this.splitOrientation === 'horizontal') {
                 // Set grid columns: panel1_width divider panel2_width
-                wrapper.style.gridTemplateColumns = 
+                wrapper.style.gridTemplateColumns =
                     this.panelWidths.panel1 + 'fr auto ' + this.panelWidths.panel2 + 'fr';
                 // Clear rows (let CSS class handle it)
                 wrapper.style.gridTemplateRows = '';
             } else {
                 // Set grid rows: panel1_height divider panel2_height
-                wrapper.style.gridTemplateRows = 
+                wrapper.style.gridTemplateRows =
                     this.panelHeights.panel1 + 'fr auto ' + this.panelHeights.panel2 + 'fr';
                 // Clear columns (let CSS class handle it)
                 wrapper.style.gridTemplateColumns = '';
@@ -2005,7 +2003,7 @@ $('#toggler').on('click', function(){
                 try {
                     const state = JSON.parse(saved);
                     this.splitOrientation = state.splitOrientation || 'horizontal';
-                    
+
                     // Load panel sizes, convert from old percentage format if needed
                     if (state.panelWidths) {
                         // If values are > 10, assume they're percentages (old format), convert to fr
@@ -2018,7 +2016,7 @@ $('#toggler').on('click', function(){
                             this.panelWidths = state.panelWidths;
                         }
                     }
-                    
+
                     if (state.panelHeights) {
                         // If values are > 10, assume they're percentages (old format), convert to fr
                         if (state.panelHeights.panel1 > 10) {
@@ -2206,7 +2204,7 @@ $('#toggler').on('click', function(){
                 if (!file) return;
 
                 const tab = document.createElement('div');
-                const isActive = this.splitMode 
+                const isActive = this.splitMode
                     ? (this.activeTab1 === fileId || this.activeTab2 === fileId)
                     : (this.activeTab === fileId);
 
@@ -2307,7 +2305,7 @@ $('#toggler').on('click', function(){
                     .forEach(file => {
                         const fileItem = document.createElement('div');
                         let fileItemClass = 'file-item';
-                        
+
                         if (this.splitMode) {
                             if (this.activeTab1 === file.id) fileItemClass += ' active-panel-1';
                             if (this.activeTab2 === file.id) fileItemClass += ' active-panel-2';
@@ -2315,7 +2313,7 @@ $('#toggler').on('click', function(){
                         } else if (this.activeTab === file.id) {
                             fileItemClass += ' active';
                         }
-                        
+
                         fileItem.className = fileItemClass;
                         fileItem.style.paddingLeft = `${(level * 16) + 16}px`;
 
@@ -2589,16 +2587,16 @@ $('#toggler').on('click', function(){
         function initHamburgerMenu() {
             const hamburger = document.querySelector('.hamburger-menu');
             const drawer = document.querySelector('.mobile-drawer');
-            
+
             if (!hamburger || !drawer) return;
-            
+
             // Toggle drawer on hamburger click
             hamburger.addEventListener('click', (e) => {
                 e.stopPropagation();
                 hamburger.classList.toggle('active');
                 drawer.classList.toggle('show');
             });
-            
+
             // Handle drawer item clicks for theme selection
             const themeOptions = document.querySelectorAll('.drawer-item.theme-option');
             themeOptions.forEach(option => {
@@ -2613,7 +2611,7 @@ $('#toggler').on('click', function(){
                     drawer.classList.remove('show');
                 });
             });
-            
+
             // Handle mobile action button clicks
             const mobileImport = document.getElementById('mobile-import');
             if (mobileImport) {
@@ -2623,7 +2621,7 @@ $('#toggler').on('click', function(){
                     drawer.classList.remove('show');
                 });
             }
-            
+
             const mobileExport = document.getElementById('mobile-export');
             if (mobileExport) {
                 mobileExport.addEventListener('click', () => {
@@ -2632,7 +2630,7 @@ $('#toggler').on('click', function(){
                     drawer.classList.remove('show');
                 });
             }
-            
+
             const mobileShare = document.getElementById('mobile-share');
             if (mobileShare) {
                 mobileShare.addEventListener('click', () => {
@@ -2641,7 +2639,7 @@ $('#toggler').on('click', function(){
                     drawer.classList.remove('show');
                 });
             }
-            
+
             const mobileSave = document.getElementById('mobile-save');
             if (mobileSave) {
                 mobileSave.addEventListener('click', () => {
@@ -2650,7 +2648,7 @@ $('#toggler').on('click', function(){
                     drawer.classList.remove('show');
                 });
             }
-            
+
             // Mobile file explorer toggle (use same 'collapsed' class as desktop toggle)
             const mobileFileToggle = document.getElementById('mobile-file-toggle');
             const fileExplorer = document.getElementById('file-explorer');
@@ -2659,7 +2657,7 @@ $('#toggler').on('click', function(){
                 if (window.innerWidth <= 600) {
                     fileExplorer.classList.add('collapsed');
                 }
-                
+
                 // Toggle on click
                 mobileFileToggle.addEventListener('click', () => {
                     fileExplorer.classList.toggle('collapsed');
@@ -2667,7 +2665,7 @@ $('#toggler').on('click', function(){
                     mobileFileToggle.setAttribute('aria-pressed', isExpanded ? 'true' : 'false');
                 });
             }
-            
+
             // Close drawer when clicking overlay
             drawer.addEventListener('click', (e) => {
                 if (e.target === drawer) {
@@ -2675,7 +2673,7 @@ $('#toggler').on('click', function(){
                     drawer.classList.remove('show');
                 }
             });
-            
+
             // Close drawer on Escape key
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape' && drawer.classList.contains('show')) {
@@ -2684,7 +2682,7 @@ $('#toggler').on('click', function(){
                 }
             });
         }
-        
+
         initHamburgerMenu();
     });
 
