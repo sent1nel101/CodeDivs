@@ -18,8 +18,9 @@
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
   --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Display",
-    "Segoe UI", Roboto, sans-serif;
+  --font-system:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto,
+    sans-serif;
 
   /* Fluid Typography Scale */
   /* Mobile (320px): base 12px, h1 16px */
@@ -740,6 +741,7 @@ body {
   grid-template-rows: 1fr;
   flex: 1;
   overflow: hidden;
+  min-height: 0;
   gap: 0;
 }
 
@@ -984,7 +986,9 @@ body.resizing-divider textarea {
     z-index: 40;
     margin: 0;
     overflow-y: auto;
-    transition: transform 0.3s ease, opacity 0.3s ease;
+    transition:
+      transform 0.3s ease,
+      opacity 0.3s ease;
     display: flex;
     flex-direction: column;
     transform: translateY(0);
@@ -1313,8 +1317,8 @@ body.resizing-divider textarea {
   padding: clamp(1rem, 2vw, 1.5rem);
   font-size: clamp(12px, 2vw, 14px);
   line-height: 1.6;
-  font-family: "SF Mono", "Monaco", "Inconsolata", "Fira Code", "Consolas",
-    monospace;
+  font-family:
+    "SF Mono", "Monaco", "Inconsolata", "Fira Code", "Consolas", monospace;
   background: var(--bg-primary);
   color: var(--text-primary);
   border: none;
@@ -2263,7 +2267,9 @@ body.resizing-divider textarea {
   input,
   textarea,
   select {
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease;
   }
 
   /* Provide visible feedback on touch/tap */
@@ -2557,7 +2563,7 @@ select:focus:not(:focus-visible) {
   display: flex;
   flex-direction: column;
   flex: 1;
-  min-height: 200px;
+  min-height: 0;
   position: relative;
 }
 

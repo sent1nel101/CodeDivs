@@ -1674,13 +1674,13 @@ $('#toggler').on('click', function(){
             const index = this.openTabs.indexOf(fileId);
             if (index === -1) return;
 
-            // Save both editors before changing split-view state
-            if (this.splitMode) {
-                this.saveCurrentContent();
-                this.saveCurrentContent2();
-            } else if (this.activeTab === fileId) {
-                this.saveCurrentContent();
-            }
+           // Save both editors before changing split-view state
+      if (this.splitMode) {
+        this.saveCurrentContent()
+        this.saveCurrentContent2()
+      } else if (this.activeTab) {
+        this.saveCurrentContent()
+      }
 
             // Remove from open tabs
             this.openTabs.splice(index, 1);
@@ -1787,6 +1787,30 @@ $('#toggler').on('click', function(){
             this.saveSplitViewState();
             this.saveTabsToStorage();
         },
+
+    toggleSplitView() {
+      if (this.splitMode) {
+        // Save both editors
+        this.saveCurrentContent()
+        // Remember activeTab1 before disabling split mode
+        const rememberedTab1 = this.activeTab1
+        // Disable split mode
+        this.disableSplitMode()
+        // Set activeTab to the remembered ID and load it
+        this.activeTab1 = rememberedTab1
+        this.loadFileContentInPanel(this.activeTab1, 1)
+      } else if (this.openTabs.length === 2) {
+        // Save the currently active editor
+        this.saveCurrentContent()
+        // Set activeTab to the first open tab
+        this.activeTab1 = this.openTabs[0]
+        // Enable split mode
+        this.enableSplitMode()
+      }
+
+      this.renderTabs()
+      this.saveTabsToStorage()
+    },
 
         setupResizableDivider() {
             const divider = document.getElementById('editor-divider');
